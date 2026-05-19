@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mots Mêlés — Mot Mystère</title>
+<title>Mots Mêlés — 1000 Niveaux</title>
 <style>
   :root {
     --bg: #f4f1ea;
@@ -42,12 +42,12 @@
     background: var(--bg);
     color: var(--ink);
     min-height: 100vh;
-    padding: 24px;
+    padding: 20px;
     transition: background 0.2s, color 0.2s;
   }
 
   .topbar {
-    max-width: 1100px;
+    max-width: 1200px;
     margin: 0 auto 8px;
     display: flex;
     justify-content: space-between;
@@ -59,10 +59,10 @@
     font-family: 'Courier New', monospace;
     font-weight: bold;
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     letter-spacing: 1px;
   }
-  .global-progress strong { color: var(--accent); font-size: 1.05rem; }
+  .global-progress strong { color: var(--accent); font-size: 1.15rem; }
   .topbar-actions { display: flex; gap: 8px; }
   .icon-btn {
     background: var(--panel);
@@ -92,68 +92,116 @@
     font-style: italic;
   }
 
-  .levels-bar {
-    max-width: 1100px;
-    margin: 0 auto 24px;
+  .themes-bar {
+    max-width: 1200px;
+    margin: 0 auto 14px;
     background: var(--panel);
-    padding: 14px 18px;
+    padding: 12px 16px;
     border: 2px solid var(--ink);
     box-shadow: 6px 6px 0 var(--shadow);
     display: flex;
-    gap: 10px;
+    gap: 6px;
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
   }
-  .level-btn {
+  .theme-btn {
     position: relative;
     font-family: inherit;
     background: var(--bg);
     color: var(--ink);
     border: 2px solid var(--ink);
-    padding: 10px 14px;
+    padding: 6px 12px;
     cursor: pointer;
-    min-width: 140px;
-    text-align: left;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
     transition: transform 0.05s;
   }
-  .level-btn:hover { background: var(--highlight); }
-  .level-btn:active { transform: translate(2px, 2px); }
-  .level-btn.current { background: var(--ink); color: var(--panel); }
-  .level-btn .lvl-num {
+  .theme-btn:hover { background: var(--highlight); }
+  .theme-btn:active { transform: translate(1px, 1px); }
+  .theme-btn.current { background: var(--ink); color: var(--panel); }
+  .theme-btn .icon { font-size: 1.1rem; }
+  .theme-btn .count {
     font-size: 0.7rem;
+    color: var(--muted);
+    font-family: 'Courier New', monospace;
+  }
+  .theme-btn.current .count { color: #c9c9c9; }
+
+  .variations-bar {
+    max-width: 1200px;
+    margin: 0 auto 24px;
+    background: var(--panel);
+    padding: 14px 18px;
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--shadow);
+  }
+  .variations-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+  .variations-title .name {
+    font-weight: bold;
     letter-spacing: 2px;
     text-transform: uppercase;
-    color: var(--muted);
-    display: block;
+    color: var(--accent);
   }
-  .level-btn.current .lvl-num { color: #c9c9c9; }
-  .level-btn .lvl-name { font-weight: bold; font-size: 0.95rem; }
-  .level-btn .lvl-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-  .level-btn.current .lvl-meta { color: #c9c9c9; }
-  .level-btn .badge {
+  .variations-title .stats {
+    font-family: 'Courier New', monospace;
+    color: var(--muted);
+  }
+  .variations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+    gap: 6px;
+  }
+  .var-btn {
+    position: relative;
+    font-family: inherit;
+    background: var(--bg);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    padding: 8px 0;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: bold;
+    text-align: center;
+    transition: transform 0.05s;
+  }
+  .var-btn:hover { background: var(--highlight); }
+  .var-btn:active { transform: translate(1px, 1px); }
+  .var-btn.current { background: var(--ink); color: var(--panel); }
+  .var-btn.completed { background: var(--found); color: var(--found-ink); border-color: var(--found-ink); }
+  .var-btn.completed.current { background: var(--ink); color: var(--gold); }
+  .var-btn .star {
     position: absolute;
-    top: -10px;
-    right: -10px;
-    width: 26px;
-    height: 26px;
+    top: -8px;
+    right: -8px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: var(--gold);
     color: var(--ink);
-    border: 2px solid var(--ink);
-    font-size: 0.85rem;
+    border: 1.5px solid var(--ink);
+    font-size: 0.6rem;
     display: none;
     align-items: center;
     justify-content: center;
     font-weight: bold;
+    line-height: 1;
   }
-  .level-btn.completed .badge { display: flex; }
+  .var-btn.completed .star { display: flex; }
 
   .layout {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 32px;
-    max-width: 1100px;
+    max-width: 1200px;
     margin: 0 auto;
     align-items: start;
   }
@@ -328,8 +376,8 @@
   }
   button.action {
     font-family: inherit;
-    font-size: 0.85rem;
-    padding: 8px 16px;
+    font-size: 0.82rem;
+    padding: 8px 14px;
     background: var(--panel);
     color: var(--ink);
     border: 2px solid var(--ink);
@@ -395,17 +443,19 @@
 </head>
 <body>
   <div class="topbar">
-    <span class="global-progress" id="global-progress">— / —</span>
+    <span class="global-progress" id="global-progress"><strong>0</strong> / 1000 niveaux</span>
     <div class="topbar-actions">
       <button class="icon-btn" id="btn-sound" title="Sons">🔊</button>
       <button class="icon-btn" id="btn-theme" title="Thème">🌙</button>
+      <button class="icon-btn" id="btn-random" title="Niveau aléatoire">🎲</button>
     </div>
   </div>
 
   <h1>MOTS MÊLÉS</h1>
-  <p class="subtitle">Trouve tous les mots, puis devine le mot mystère avec les lettres restantes</p>
+  <p class="subtitle">20 thèmes · 50 variations chacun · 1000 grilles à résoudre</p>
 
-  <div id="levels-bar" class="levels-bar"></div>
+  <div id="themes-bar" class="themes-bar"></div>
+  <div id="variations-bar" class="variations-bar"></div>
 
   <div class="layout">
     <div>
@@ -429,7 +479,7 @@
         <button class="action primary" id="btn-hint">💡 Indice mot</button>
         <button class="action primary" id="btn-mystery-hint">🔮 Indice mystère</button>
         <button class="action" id="btn-reveal">Solution</button>
-        <button class="action" id="btn-restart">Nouvelle grille</button>
+        <button class="action" id="btn-restart">Recommencer</button>
         <button class="action" id="btn-next" style="display:none">Niveau suivant →</button>
         <button class="action" id="btn-clear">Effacer tout</button>
       </div>
@@ -448,7 +498,7 @@
   <div class="modal-overlay" id="modal">
     <div class="modal">
       <h3 id="modal-title">🎉 Niveau terminé !</h3>
-      <p id="modal-subtitle">Tu as trouvé tous les mots et le mot mystère.</p>
+      <p id="modal-subtitle">Mot mystère trouvé !</p>
       <div class="mystery-reveal-word" id="modal-mystery"></div>
       <div class="modal-actions">
         <button class="action" id="modal-replay">Rejouer</button>
@@ -461,104 +511,174 @@
 <script>
 "use strict";
 
-// Global display map: stripped form -> accented form (for mystery words)
+// ---------- Mystery display map (for accents) ----------
 const MYSTERY_DISPLAYS = {
   "ECRAN":"ÉCRAN","ECOLE":"ÉCOLE","ETUDE":"ÉTUDE","ENERGIE":"ÉNERGIE",
   "EQUATION":"ÉQUATION","ERUDITION":"ÉRUDITION","DEESSE":"DÉESSE",
   "MATIERE":"MATIÈRE","LEGENDE":"LÉGENDE","RECOLTE":"RÉCOLTE",
-  "CINEMA":"CINÉMA","DELICE":"DÉLICE","METIER":"MÉTIER",
+  "CINEMA":"CINÉMA","DELICE":"DÉLICE","METIER":"MÉTIER","ETOFFE":"ÉTOFFE",
+  "EMOTION":"ÉMOTION","EVASION":"ÉVASION","ESCALE":"ESCALE",
+  "TENUE":"TENUE","DEPART":"DÉPART","DECOUVERTE":"DÉCOUVERTE",
 };
 
-// Each level has multiple mystery candidates of varying lengths.
-// The algo picks the candidate matching the exact number of empty cells → 0 filler.
-const LEVELS = [
+// ---------- 20 Themes with big pools ----------
+const THEMES = [
   {
-    name: "Animaux", theme: "Bestiaire familier",
-    words: ["CHAT","CHIEN","OURS","LION","ZEBRE","POULE","VACHE","CHEVAL","LOUP","TIGRE","AIGLE","RENARD"],
-    mysteries: ["FAUNE","JUNGLE","SAVANE","ESPECE","ANIMAL","BESTIAIRE","MAMMIFERE","ZOO"],
-    displays: { "ZEBRE": "ZÈBRE" },
+    id: "animaux", name: "Animaux", icon: "🐾",
+    pool: ["CHAT","CHIEN","OURS","LION","ZEBRE","POULE","VACHE","CHEVAL","LOUP","TIGRE","AIGLE","RENARD","LAPIN","SOURIS","ELEPHANT","GIRAFE","KOALA","PANDA","DAUPHIN","BALEINE","REQUIN","HIBOU","ABEILLE","FOURMI","PAPILLON","COCHON","MOUTON","CHEVRE","CANARD","SERPENT"],
+    mysteries: ["FAUNE","JUNGLE","SAVANE","ESPECE","ANIMAL","BESTIAIRE","MAMMIFERE","ZOO","DESERT","FORET"],
+    displays: { "ZEBRE":"ZÈBRE","CHEVRE":"CHÈVRE" },
   },
   {
-    name: "Fruits", theme: "Le marché coloré",
-    words: ["POMME","POIRE","FRAISE","BANANE","CITRON","RAISIN","CERISE","PECHE","MELON","KIWI"],
-    mysteries: ["VERGER","SAVEUR","RECOLTE","JARDIN","VITAMINE","FRUITIER","FRUIT"],
-    displays: { "PECHE": "PÊCHE" },
+    id: "fruits", name: "Fruits", icon: "🍎",
+    pool: ["POMME","POIRE","FRAISE","BANANE","CITRON","RAISIN","CERISE","PECHE","MELON","KIWI","ORANGE","MANGUE","ANANAS","AVOCAT","FRAMBOISE","MYRTILLE","ABRICOT","PRUNE","FIGUE","GRENADE","PASTEQUE","COCO","PAPAYE","GOYAVE","CASSIS","COING","DATTE","NOIX"],
+    mysteries: ["VERGER","SAVEUR","RECOLTE","JARDIN","VITAMINE","FRUITIER","FRUIT","MARCHE"],
+    displays: { "PECHE":"PÊCHE","PASTEQUE":"PASTÈQUE" },
   },
   {
-    name: "Pays", theme: "Tour du monde",
-    words: ["FRANCE","ESPAGNE","ITALIE","PORTUGAL","SUISSE","BELGIQUE","CANADA","JAPON","BRESIL","MEXIQUE","INDE"],
-    mysteries: ["MONDE","GLOBE","NATION","VOYAGE","TOURISME","CONTINENT","PASSEPORT"],
-    displays: { "BRESIL": "BRÉSIL" },
+    id: "pays", name: "Pays", icon: "🌍",
+    pool: ["FRANCE","ESPAGNE","ITALIE","PORTUGAL","SUISSE","BELGIQUE","CANADA","JAPON","BRESIL","MEXIQUE","INDE","CHINE","RUSSIE","ALLEMAGNE","AUTRICHE","IRLANDE","GRECE","TURQUIE","EGYPTE","MAROC","ALGERIE","TUNISIE","SENEGAL","ARGENTINE","CHILI","PEROU","CUBA","NORVEGE","SUEDE","FINLANDE"],
+    mysteries: ["MONDE","GLOBE","NATION","VOYAGE","TOURISME","CONTINENT","PASSEPORT","FRONTIERE"],
+    displays: { "BRESIL":"BRÉSIL","GRECE":"GRÈCE","EGYPTE":"ÉGYPTE","ALGERIE":"ALGÉRIE","SENEGAL":"SÉNÉGAL","PEROU":"PÉROU","NORVEGE":"NORVÈGE","SUEDE":"SUÈDE" },
   },
   {
-    name: "Sciences", theme: "Physique & matière",
-    words: ["ATOME","MOLECULE","ENERGIE","GRAVITE","PROTON","NEUTRON","ELECTRON","PHOTON","MASSE","VITESSE","FORCE","CHALEUR","LUMIERE","ONDE"],
-    mysteries: ["MATIERE","FORMULE","PHYSIQUE","EQUATION","PARTICULE","QUANTIQUE"],
-    displays: { "MOLECULE":"MOLÉCULE","ENERGIE":"ÉNERGIE","GRAVITE":"GRAVITÉ","ELECTRON":"ÉLECTRON","LUMIERE":"LUMIÈRE" },
+    id: "capitales", name: "Capitales", icon: "🏛️",
+    pool: ["LONDRES","BERLIN","MADRID","ROME","ATHENES","VIENNE","DUBLIN","LISBONNE","HELSINKI","OSLO","STOCKHOLM","VARSOVIE","PRAGUE","BUDAPEST","AMSTERDAM","BRUXELLES","COPENHAGUE","ZAGREB","ANKARA","BUCAREST","SOFIA","RIGA","VILNIUS","TALLINN","REYKJAVIK","MONACO","TOKYO","PEKIN","SEOUL","MOSCOU"],
+    mysteries: ["GLOBE","EUROPE","URBAIN","TOURISME","MONUMENT","CAPITALE","NATION","METROPOLE"],
+    displays: { "ATHENES":"ATHÈNES","PEKIN":"PÉKIN" },
   },
   {
-    name: "Expert", theme: "Vocabulaire pointu",
-    words: ["PHILOSOPHIE","ARCHITECTURE","INTELLIGENCE","DEMOCRATIE","REVOLUTION","GASTRONOMIE","LITTERATURE","PSYCHOLOGIE","ASTRONOMIE","BIBLIOTHEQUE","UNIVERS","POESIE","MUSIQUE","CINEMA"],
-    mysteries: ["ETUDE","ESPRIT","SAVOIR","SCIENCE","LECTURE","CULTURE","ERUDITION"],
-    displays: { "DEMOCRATIE":"DÉMOCRATIE","REVOLUTION":"RÉVOLUTION","LITTERATURE":"LITTÉRATURE","BIBLIOTHEQUE":"BIBLIOTHÈQUE","POESIE":"POÉSIE","CINEMA":"CINÉMA" },
+    id: "sciences", name: "Sciences", icon: "⚛️",
+    pool: ["ATOME","MOLECULE","ENERGIE","GRAVITE","PROTON","NEUTRON","ELECTRON","PHOTON","MASSE","VITESSE","FORCE","CHALEUR","LUMIERE","ONDE","QUARK","BOSON","MAGNETISME","PRESSION","TEMPERATURE","VOLUME","DENSITE","FLUIDE","SOLIDE","LIQUIDE","PLASMA","RAYON","CIRCUIT","COURANT"],
+    mysteries: ["MATIERE","FORMULE","PHYSIQUE","EQUATION","PARTICULE","QUANTIQUE","SCIENCE","EXPERIENCE"],
+    displays: { "MOLECULE":"MOLÉCULE","ENERGIE":"ÉNERGIE","GRAVITE":"GRAVITÉ","ELECTRON":"ÉLECTRON","LUMIERE":"LUMIÈRE","DENSITE":"DENSITÉ","NUCLEAIRE":"NUCLÉAIRE" },
   },
   {
-    name: "Métiers", theme: "Que fais-tu dans la vie ?",
-    words: ["MEDECIN","PROFESSEUR","POMPIER","AVOCAT","BOULANGER","ARCHITECTE","JOURNALISTE","INFIRMIER","JARDINIER","PILOTE"],
-    mysteries: ["METIER","EMPLOI","BUREAU","PATRON","TRAVAIL","CARRIERE","PROFESSION"],
-    displays: { "MEDECIN":"MÉDECIN" },
+    id: "espace", name: "Espace", icon: "🚀",
+    pool: ["PLANETE","GALAXIE","COMETE","ASTEROIDE","NEBULEUSE","SATELLITE","ORBITE","METEORE","JUPITER","SATURNE","MERCURE","VENUS","NEPTUNE","URANUS","PLUTON","MARS","TERRE","LUNE","SOLEIL","ETOILE","FUSEE","NAVETTE","ASTRONAUTE","SUPERNOVA","CRATERE","ECLIPSE","CONSTELLATION","TROU"],
+    mysteries: ["FUSEE","COSMOS","ESPACE","UNIVERS","GALAXIE","ASTRONAUTE","INFINI","ETOILE"],
+    displays: { "PLANETE":"PLANÈTE","COMETE":"COMÈTE","ASTEROIDE":"ASTÉROÏDE","NEBULEUSE":"NÉBULEUSE","METEORE":"MÉTÉORE","ETOILE":"ÉTOILE","CRATERE":"CRATÈRE","ECLIPSE":"ÉCLIPSE" },
   },
   {
-    name: "Sports", theme: "Mens sana in corpore sano",
-    words: ["FOOTBALL","TENNIS","JUDO","NATATION","ESCRIME","GOLF","RUGBY","HANDBALL","CYCLISME","BOXE","KARATE","VOILE"],
-    mysteries: ["STADE","MATCH","COURSE","EQUIPE","VICTOIRE","CHAMPION","MEDAILLE","OLYMPIQUE"],
-    displays: { "KARATE":"KARATÉ" },
+    id: "metiers", name: "Métiers", icon: "💼",
+    pool: ["MEDECIN","PROFESSEUR","POMPIER","AVOCAT","BOULANGER","ARCHITECTE","JOURNALISTE","INFIRMIER","JARDINIER","PILOTE","INGENIEUR","MAGISTRAT","NOTAIRE","COMPTABLE","ELECTRICIEN","PLOMBIER","MENUISIER","MACON","COIFFEUR","SERVEUR","VENDEUR","CAISSIER","FACTEUR","POLICIER","GENDARME","SOLDAT","MARIN","FERMIER","ELEVEUR","DENTISTE"],
+    mysteries: ["METIER","EMPLOI","BUREAU","PATRON","TRAVAIL","CARRIERE","PROFESSION","OUVRIER","SALARIE"],
+    displays: { "MEDECIN":"MÉDECIN","INGENIEUR":"INGÉNIEUR","ELECTRICIEN":"ÉLECTRICIEN","ELEVEUR":"ÉLEVEUR","SALARIE":"SALARIÉ" },
   },
   {
-    name: "Cuisine", theme: "Épices et fourneaux",
-    words: ["SEL","POIVRE","SUCRE","FARINE","BEURRE","HUILE","VINAIGRE","MOUTARDE","BASILIC","THYM","PERSIL","ROMARIN","CANNELLE"],
-    mysteries: ["EPICE","AROME","DELICE","SAVEUR","CUISINE","RECETTE","GOURMET","GASTRONOMIE"],
-    displays: {},
+    id: "sports", name: "Sports", icon: "⚽",
+    pool: ["FOOTBALL","TENNIS","JUDO","NATATION","ESCRIME","GOLF","RUGBY","HANDBALL","CYCLISME","BOXE","KARATE","VOILE","BASKET","VOLLEY","BADMINTON","ATHLETISME","GYMNASTIQUE","MARATHON","EQUITATION","SKI","SNOWBOARD","SURF","CANOE","AVIRON","PLONGEE","ESCALADE","AIKIDO","TAEKWONDO","HOCKEY","PETANQUE"],
+    mysteries: ["STADE","MATCH","COURSE","EQUIPE","VICTOIRE","CHAMPION","MEDAILLE","OLYMPIQUE","PODIUM"],
+    displays: { "KARATE":"KARATÉ","ATHLETISME":"ATHLÉTISME","EQUITATION":"ÉQUITATION","PLONGEE":"PLONGÉE","EQUIPE":"ÉQUIPE","PETANQUE":"PÉTANQUE" },
   },
   {
-    name: "Espace", theme: "Système solaire & cosmos",
-    words: ["PLANETE","GALAXIE","COMETE","ASTEROIDE","NEBULEUSE","SATELLITE","ORBITE","METEORE","JUPITER","SATURNE","MERCURE","VENUS","NEPTUNE","URANUS"],
-    mysteries: ["FUSEE","COSMOS","ESPACE","UNIVERS","GALAXIE","ASTRONAUTE"],
-    displays: { "PLANETE":"PLANÈTE","COMETE":"COMÈTE","ASTEROIDE":"ASTÉROÏDE","NEBULEUSE":"NÉBULEUSE","METEORE":"MÉTÉORE" },
+    id: "cuisine", name: "Cuisine", icon: "🍽️",
+    pool: ["SEL","POIVRE","SUCRE","FARINE","BEURRE","HUILE","VINAIGRE","MOUTARDE","BASILIC","THYM","PERSIL","ROMARIN","CANNELLE","GINGEMBRE","CURRY","PAPRIKA","CUMIN","CORIANDRE","MENTHE","SAUGE","ORIGAN","LAURIER","MUSCADE","SAFRAN","VANILLE","ANIS","FENOUIL","ESTRAGON","CIBOULETTE","AIL"],
+    mysteries: ["EPICE","AROME","DELICE","SAVEUR","CUISINE","RECETTE","GOURMET","GASTRONOMIE","CHEF"],
+    displays: { "EPICE":"ÉPICE","AROME":"ARÔME","DELICE":"DÉLICE" },
   },
   {
-    name: "Mythologie", theme: "Olympe & dieux grecs",
-    words: ["ZEUS","ATHENA","APOLLON","POSEIDON","HERMES","ARES","ARTEMIS","APHRODITE","DIONYSOS","HEPHAISTOS","DEMETER","HADES","TITAN"],
-    mysteries: ["MYTHE","DEESSE","OLYMPE","ANTIQUE","LEGENDE"],
-    displays: { "ATHENA":"ATHÉNA","POSEIDON":"POSÉIDON","HERMES":"HERMÈS","ARTEMIS":"ARTÉMIS","HEPHAISTOS":"HÉPHAÏSTOS","DEMETER":"DÉMÉTER","HADES":"HADÈS" },
+    id: "couleurs", name: "Couleurs", icon: "🎨",
+    pool: ["ROUGE","BLEU","VERT","JAUNE","NOIR","BLANC","GRIS","ROSE","VIOLET","ORANGE","MARRON","BEIGE","ARGENT","BRONZE","CUIVRE","INDIGO","FUCHSIA","TURQUOISE","CYAN","MAGENTA","AZUR","EBENE","IVOIRE","CORAIL","RUBIS","EMERAUDE","SAPHIR","OPALE","AMBRE","KAKI"],
+    mysteries: ["COULEUR","PALETTE","ARC","NUANCE","TEINTE","PRISME","SPECTRE"],
+    displays: { "EBENE":"ÉBÈNE","EMERAUDE":"ÉMERAUDE" },
   },
   {
-    name: "Cinéma", theme: "Hollywood et grand écran",
-    words: ["ACTION","DRAME","COMEDIE","ROMANCE","HORREUR","FANTASTIQUE","OSCAR","CAMERA","SCENARIO","REALISATEUR","STUDIO","PREMIERE","ECRAN"],
-    mysteries: ["FILM","STAR","ECRAN","SEANCE","POPCORN","SCENARIO","HOLLYWOOD"],
-    displays: { "COMEDIE":"COMÉDIE","CAMERA":"CAMÉRA","SCENARIO":"SCÉNARIO","REALISATEUR":"RÉALISATEUR","PREMIERE":"PREMIÈRE","ECRAN":"ÉCRAN" },
+    id: "musique", name: "Musique", icon: "🎵",
+    pool: ["PIANO","GUITARE","VIOLON","FLUTE","TROMPETTE","BATTERIE","SAXOPHONE","ROCK","JAZZ","BLUES","RAP","POP","REGGAE","CLASSIQUE","ELECTRO","METAL","FUNK","SOUL","OPERA","CHORALE","ORCHESTRE","CONCERT","ALBUM","CHANSON","MELODIE","RYTHME","ACCORD","NOTE","GAMME","HARMONIE"],
+    mysteries: ["MUSIQUE","MELODIE","RYTHME","CONCERT","ALBUM","CHANSON","ARTISTE","ORCHESTRE"],
+    displays: { "FLUTE":"FLÛTE","OPERA":"OPÉRA","MELODIE":"MÉLODIE","ELECTRO":"ÉLECTRO" },
   },
   {
-    name: "Jeux vidéo", theme: "Manettes et pixels",
-    words: ["MARIO","ZELDA","POKEMON","SONIC","MINECRAFT","FORTNITE","CONSOLE","MANETTE","CASQUE","PIXEL","NIVEAU","BOSS","SAUVEGARDE"],
-    mysteries: ["GAMER","PIXEL","GAMING","JOUEUR","CONSOLE","JOYSTICK","MULTIJOUEUR"],
-    displays: { "POKEMON":"POKÉMON" },
+    id: "nature", name: "Nature", icon: "🌳",
+    pool: ["ARBRE","FLEUR","FORET","MONTAGNE","OCEAN","FLEUVE","LAC","PLAGE","DESERT","JUNGLE","RIVIERE","COLLINE","VALLEE","CASCADE","ROCHE","SABLE","HERBE","FEUILLE","BRANCHE","RACINE","CHENE","SAPIN","PALMIER","ROSE","TULIPE","MARGUERITE","NEIGE","PLUIE","SOLEIL","LUNE"],
+    mysteries: ["NATURE","FORET","JUNGLE","MONTAGNE","OCEAN","FLEUVE","JARDIN","SAUVAGE"],
+    displays: { "FORET":"FORÊT","DESERT":"DÉSERT","RIVIERE":"RIVIÈRE","VALLEE":"VALLÉE","CHENE":"CHÊNE" },
   },
   {
-    name: "Capitales", theme: "Tour des capitales européennes",
-    words: ["LONDRES","BERLIN","MADRID","ROME","ATHENES","VIENNE","DUBLIN","LISBONNE","HELSINKI","OSLO","STOCKHOLM","VARSOVIE","PRAGUE","BUDAPEST"],
-    mysteries: ["GLOBE","EUROPE","URBAIN","TOURISME","MONUMENT","CAPITALE"],
-    displays: { "ATHENES":"ATHÈNES" },
+    id: "voyages", name: "Voyages", icon: "✈️",
+    pool: ["AVION","BATEAU","TRAIN","VOITURE","BUS","METRO","VELO","MOTO","HOTEL","AUBERGE","CAMPING","VALISE","BAGAGE","BILLET","PASSEPORT","CARTE","GUIDE","PLAGE","MONTAGNE","VISITE","EXCURSION","MUSEE","MONUMENT","SOUVENIR","AVENTURE","DECOUVERTE","EVASION","DEPART","ARRIVEE","ESCALE"],
+    mysteries: ["VOYAGE","TOURISME","AVENTURE","EVASION","DECOUVERTE","DESTINATION","ESCALE","HORIZON"],
+    displays: { "METRO":"MÉTRO","VELO":"VÉLO","HOTEL":"HÔTEL","MUSEE":"MUSÉE","DECOUVERTE":"DÉCOUVERTE","EVASION":"ÉVASION","DEPART":"DÉPART","ARRIVEE":"ARRIVÉE" },
+  },
+  {
+    id: "emotions", name: "Émotions", icon: "💖",
+    pool: ["JOIE","TRISTESSE","PEUR","COLERE","AMOUR","SURPRISE","DEGOUT","HONTE","FIERTE","JALOUSIE","ENVIE","REGRET","NOSTALGIE","ESPOIR","GRATITUDE","CONFIANCE","SOLITUDE","ENNUI","EXCITATION","ANXIETE","CALME","SERENITE","COMPASSION","EMPATHIE","RIRE","SOURIRE","BONHEUR","MALHEUR","DOUTE","PASSION"],
+    mysteries: ["EMOTION","SENTIMENT","COEUR","AME","HUMEUR","AFFECTION","PASSION"],
+    displays: { "COLERE":"COLÈRE","DEGOUT":"DÉGOÛT","FIERTE":"FIERTÉ","REGRET":"REGRET","SERENITE":"SÉRÉNITÉ","ANXIETE":"ANXIÉTÉ","EMOTION":"ÉMOTION","AME":"ÂME" },
+  },
+  {
+    id: "vetements", name: "Vêtements", icon: "👔",
+    pool: ["ROBE","PANTALON","CHEMISE","MANTEAU","VESTE","JUPE","PULL","TEESHIRT","SHORT","CHAUSSURE","BOTTE","BASKET","SANDALE","CHAPEAU","CASQUETTE","ECHARPE","GANT","CRAVATE","CEINTURE","COSTUME","BLOUSE","JEAN","MAILLOT","COLLANT","CHAUSSETTE","PYJAMA","PEIGNOIR","FOULARD","BLOUSON","CARDIGAN"],
+    mysteries: ["HABIT","GARDEROBE","MODE","STYLE","TENUE","ETOFFE","TISSU"],
+    displays: { "ECHARPE":"ÉCHARPE" },
+  },
+  {
+    id: "maison", name: "Maison", icon: "🏠",
+    pool: ["CHAMBRE","CUISINE","SALON","BUREAU","JARDIN","FENETRE","PORTE","MUR","TOIT","SOL","CANAPE","TABLE","CHAISE","LIT","ARMOIRE","COMMODE","ETAGERE","MIROIR","LAMPE","BOUGIE","TAPIS","RIDEAU","ESCALIER","GRENIER","CAVE","GARAGE","BALCON","TERRASSE","PISCINE","CHEMINEE"],
+    mysteries: ["MAISON","FOYER","DEMEURE","HABITAT","LOGEMENT","RESIDENCE","ABRI"],
+    displays: { "FENETRE":"FENÊTRE","CANAPE":"CANAPÉ","ETAGERE":"ÉTAGÈRE","CHEMINEE":"CHEMINÉE" },
+  },
+  {
+    id: "cinema", name: "Cinéma", icon: "🎬",
+    pool: ["ACTION","DRAME","COMEDIE","ROMANCE","HORREUR","FANTASTIQUE","OSCAR","CAMERA","SCENARIO","REALISATEUR","STUDIO","PREMIERE","ECRAN","SCENE","SEQUENCE","MONTAGE","COSTUME","DECOR","EFFET","ACTEUR","ACTRICE","FIGURANT","GENERIQUE","CASTING","TOURNAGE","CULTE","BLOCKBUSTER","SUSPENSE","THRILLER","WESTERN"],
+    mysteries: ["FILM","STAR","ECRAN","SEANCE","POPCORN","SCENARIO","HOLLYWOOD","CINEMA"],
+    displays: { "COMEDIE":"COMÉDIE","CAMERA":"CAMÉRA","SCENARIO":"SCÉNARIO","REALISATEUR":"RÉALISATEUR","PREMIERE":"PREMIÈRE","ECRAN":"ÉCRAN","DECOR":"DÉCOR","GENERIQUE":"GÉNÉRIQUE","SEANCE":"SÉANCE","CINEMA":"CINÉMA" },
+  },
+  {
+    id: "jeux", name: "Jeux vidéo", icon: "🎮",
+    pool: ["MARIO","ZELDA","POKEMON","SONIC","MINECRAFT","FORTNITE","CONSOLE","MANETTE","CASQUE","PIXEL","NIVEAU","BOSS","SAUVEGARDE","JOYSTICK","ECRAN","CLAVIER","SOURIS","ARCADE","RETRO","ESPORT","STREAMER","MULTIJOUEUR","AVENTURE","PLATEFORME","COMBAT","SIMULATION","SOLO","MULTI","TRESOR","QUETE"],
+    mysteries: ["GAMER","PIXEL","GAMING","JOUEUR","CONSOLE","JOYSTICK","MULTIJOUEUR","NIVEAU"],
+    displays: { "POKEMON":"POKÉMON","ECRAN":"ÉCRAN","RETRO":"RÉTRO","TRESOR":"TRÉSOR","QUETE":"QUÊTE" },
+  },
+  {
+    id: "mythologie", name: "Mythologie", icon: "⚡",
+    pool: ["ZEUS","ATHENA","APOLLON","POSEIDON","HERMES","ARES","ARTEMIS","APHRODITE","DIONYSOS","HEPHAISTOS","DEMETER","HADES","TITAN","OLYMPE","ULYSSE","ACHILLE","HERCULE","PERSEE","JASON","THESEE","PROMETHEE","PANDORE","MEDUSE","CENTAURE","SPHINX","MINOTAURE","CHIMERE","PEGASE","ICARE","HYDRE"],
+    mysteries: ["MYTHE","DEESSE","OLYMPE","ANTIQUE","LEGENDE","ORACLE","DESTIN","HEROS"],
+    displays: { "ATHENA":"ATHÉNA","POSEIDON":"POSÉIDON","HERMES":"HERMÈS","ARTEMIS":"ARTÉMIS","HEPHAISTOS":"HÉPHAÏSTOS","DEMETER":"DÉMÉTER","HADES":"HADÈS","PERSEE":"PERSÉE","THESEE":"THÉSÉE","PROMETHEE":"PROMÉTHÉE","MEDUSE":"MÉDUSE","CHIMERE":"CHIMÈRE","PEGASE":"PÉGASE","HEROS":"HÉROS" },
+  },
+  {
+    id: "expert", name: "Expert", icon: "🎓",
+    pool: ["PHILOSOPHIE","ARCHITECTURE","INTELLIGENCE","DEMOCRATIE","REVOLUTION","GASTRONOMIE","LITTERATURE","PSYCHOLOGIE","ASTRONOMIE","BIBLIOTHEQUE","UNIVERS","POESIE","MUSIQUE","CINEMA","ALCHIMIE","MYTHOLOGIE","IDEOLOGIE","DIALECTIQUE","RHETORIQUE","ESTHETIQUE","ETHIQUE","MORALE","SAGESSE","RAISON","LOGIQUE","SOCIOLOGIE","ANTHROPOLOGIE","LINGUISTIQUE"],
+    mysteries: ["SAGE","GENIE","DOCTE","ETUDE","ESPRIT","SAVOIR","MAITRE","SCIENCE","LECTURE","CULTURE","ERUDITION","INTELLECT","RAFFINEMENT","CONNAISSANCE"],
+    displays: { "DEMOCRATIE":"DÉMOCRATIE","REVOLUTION":"RÉVOLUTION","LITTERATURE":"LITTÉRATURE","BIBLIOTHEQUE":"BIBLIOTHÈQUE","POESIE":"POÉSIE","CINEMA":"CINÉMA","IDEOLOGIE":"IDÉOLOGIE","RHETORIQUE":"RHÉTORIQUE","ESTHETIQUE":"ESTHÉTIQUE" },
   },
 ];
 
+const VARIATIONS_PER_THEME = 50;
+const TOTAL_LEVELS = THEMES.length * VARIATIONS_PER_THEME;
 const DIRS = [[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,-1],[1,-1],[-1,1]];
-const SAVE_KEY = "motsmeleles-mystery-v1";
+const SAVE_KEY = "motsmeleles-1000-v1";
 const HINTS_PER_LEVEL = 3;
+
+// ---------- Seeded PRNG (Mulberry32) ----------
+function mulberry32(seed) {
+  let s = seed >>> 0;
+  return function() {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), 1 | t);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pickWordsForLevel(themeIdx, varIdx) {
+  const theme = THEMES[themeIdx];
+  const seed = themeIdx * 1009 + varIdx * 7919 + 17;
+  const rng = mulberry32(seed);
+  const pool = [...theme.pool];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const count = 10 + Math.floor(rng() * 4); // 10 to 13 words
+  return pool.slice(0, count);
+}
 
 // ---------- Save / Load ----------
 function defaultSave() {
-  return { currentLevel: 0, levels: {}, darkMode: false, soundOn: true };
+  return { currentTheme: 0, currentVariation: 0, levels: {}, darkMode: false, soundOn: true };
 }
 function loadSave() {
   try {
@@ -573,6 +693,8 @@ function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
 }
 let state = loadSave();
+
+function levelKey(themeIdx, varIdx) { return `${themeIdx}-${varIdx}`; }
 
 // ---------- Audio ----------
 let audioCtx = null;
@@ -599,7 +721,7 @@ const SFX = {
   error: () => playTone(180, 0.15, "sawtooth", 0.04),
 };
 
-// ---------- Grid builder with mystery word ----------
+// ---------- Placement ----------
 function tryPlaceWords(cols, rows, words) {
   const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
   const placed = [];
@@ -636,7 +758,6 @@ function buildWithMystery(words, mysteries) {
   const minTarget = sumLen + lens[0];
   const maxTarget = sumLen + lens[lens.length - 1];
 
-  // Build candidate dims spanning the full range of possible totals
   const candidates = [];
   for (let total = minTarget; total <= maxTarget + 25; total++) {
     for (let w = 6; w <= 20; w++) {
@@ -653,12 +774,11 @@ function buildWithMystery(words, mysteries) {
     if (seen.has(k)) return false;
     seen.add(k); return true;
   });
-  // Prefer near-square shapes
   uniq.sort((a, b) => Math.abs(a.w - a.h) - Math.abs(b.w - b.h));
 
-  // Pass 1: look for EXACT match (0 filler)
-  for (const { w, h } of uniq.slice(0, 40)) {
-    for (let attempt = 0; attempt < 80; attempt++) {
+  // Pass 1: exact match
+  for (const { w, h } of uniq.slice(0, 30)) {
+    for (let attempt = 0; attempt < 50; attempt++) {
       const result = tryPlaceWords(w, h, words);
       if (!result) continue;
       const emptyCells = [];
@@ -675,34 +795,28 @@ function buildWithMystery(words, mysteries) {
     }
   }
 
-  // Pass 2 (fallback): take the best near-match, fill leftovers with random
+  // Pass 2: best near-match
   let bestResult = null, bestExtra = Infinity, bestMystery = null;
-  for (const { w, h } of uniq.slice(0, 30)) {
-    for (let attempt = 0; attempt < 40; attempt++) {
+  for (const { w, h } of uniq.slice(0, 20)) {
+    for (let attempt = 0; attempt < 30; attempt++) {
       const result = tryPlaceWords(w, h, words);
       if (!result) continue;
       const emptyCells = [];
       for (let r = 0; r < h; r++)
         for (let c = 0; c < w; c++)
           if (result.grid[r][c] === null) emptyCells.push({ r, c });
-      // Find largest mystery that still fits
       const fitting = mysteries.filter(m => m.length <= emptyCells.length);
       if (fitting.length === 0) continue;
       const m = fitting.reduce((a, b) => a.length > b.length ? a : b);
       const extra = emptyCells.length - m.length;
       if (extra < bestExtra) {
-        bestExtra = extra;
-        bestResult = { result, emptyCells, w, h };
-        bestMystery = m;
+        bestExtra = extra; bestResult = { result, emptyCells, w, h }; bestMystery = m;
         if (extra === 0) break;
       }
     }
     if (bestExtra === 0) break;
   }
-  if (!bestResult) {
-    console.warn("Impossible de placer", { words });
-    return null;
-  }
+  if (!bestResult) return null;
   const { result, emptyCells, w, h } = bestResult;
   const mysteryCells = emptyCells.slice(0, bestMystery.length);
   for (let i = 0; i < bestMystery.length; i++) {
@@ -716,19 +830,21 @@ function buildWithMystery(words, mysteries) {
 }
 
 // ---------- Level state ----------
-function ensureLevelState(idx) {
-  const existing = state.levels[idx];
+function ensureLevelState(themeIdx, varIdx) {
+  const key = levelKey(themeIdx, varIdx);
+  const existing = state.levels[key];
   const valid = existing && Array.isArray(existing.placed) && Array.isArray(existing.grid)
     && Array.isArray(existing.foundWords) && Array.isArray(existing.mysteryCells)
     && typeof existing.mystery === "string";
   if (!valid) {
-    const lvl = LEVELS[idx];
-    const built = buildWithMystery(lvl.words, lvl.mysteries);
+    const theme = THEMES[themeIdx];
+    const words = pickWordsForLevel(themeIdx, varIdx);
+    const built = buildWithMystery(words, theme.mysteries);
     if (!built) {
-      console.error("Level build failed for", lvl.name);
+      console.error("Level build failed", themeIdx, varIdx);
       return null;
     }
-    state.levels[idx] = {
+    state.levels[key] = {
       grid: built.grid, placed: built.placed,
       cols: built.cols, rows: built.rows,
       mysteryCells: built.mysteryCells,
@@ -741,32 +857,34 @@ function ensureLevelState(idx) {
     };
     persist();
   } else {
-    if (state.levels[idx].hintsLeft === undefined) state.levels[idx].hintsLeft = HINTS_PER_LEVEL;
-    if (state.levels[idx].mysteryHintsRevealed === undefined) state.levels[idx].mysteryHintsRevealed = 0;
-    if (state.levels[idx].mysteryRevealed === undefined) state.levels[idx].mysteryRevealed = false;
+    if (state.levels[key].hintsLeft === undefined) state.levels[key].hintsLeft = HINTS_PER_LEVEL;
+    if (state.levels[key].mysteryHintsRevealed === undefined) state.levels[key].mysteryHintsRevealed = 0;
+    if (state.levels[key].mysteryRevealed === undefined) state.levels[key].mysteryRevealed = false;
   }
-  return state.levels[idx];
+  return state.levels[key];
+}
+
+function resetLevel(themeIdx, varIdx) {
+  delete state.levels[levelKey(themeIdx, varIdx)];
+  ensureLevelState(themeIdx, varIdx);
 }
 
 function getMystery() { return currentLevelData.mystery; }
 function getMysteryDisplay() {
   const m = currentLevelData.mystery;
+  const theme = THEMES[state.currentTheme];
+  if (theme.displays && theme.displays[m]) return theme.displays[m];
   return MYSTERY_DISPLAYS[m] || m;
 }
-
-function resetLevel(idx) {
-  delete state.levels[idx];
-  ensureLevelState(idx);
-}
-
 function displayWord(word) {
-  const lvl = LEVELS[state.currentLevel];
-  return (lvl.displays && lvl.displays[word]) || word;
+  const theme = THEMES[state.currentTheme];
+  return (theme.displays && theme.displays[word]) || word;
 }
 
 // ---------- DOM ----------
 const gridEl = document.getElementById("grid");
-const levelsBarEl = document.getElementById("levels-bar");
+const themesBarEl = document.getElementById("themes-bar");
+const variationsBarEl = document.getElementById("variations-bar");
 const wordListEl = document.getElementById("word-list");
 const panelTitleEl = document.getElementById("panel-title");
 const panelThemeEl = document.getElementById("panel-theme");
@@ -790,36 +908,67 @@ let currentCols = 0, currentRows = 0;
 // ---------- Render ----------
 function updateGlobalProgress() {
   let done = 0;
-  for (let i = 0; i < LEVELS.length; i++)
-    if (state.levels[i] && state.levels[i].completed) done++;
-  globalProgressEl.innerHTML = `<strong>${done}</strong> / ${LEVELS.length} niveaux`;
+  for (const key in state.levels) {
+    if (state.levels[key].completed) done++;
+  }
+  globalProgressEl.innerHTML = `<strong>${done}</strong> / ${TOTAL_LEVELS} niveaux`;
 }
 
-function renderLevelsBar() {
-  levelsBarEl.innerHTML = "";
-  LEVELS.forEach((lvl, idx) => {
-    const lvlState = state.levels[idx];
+function countCompletedInTheme(themeIdx) {
+  let n = 0;
+  for (let v = 0; v < VARIATIONS_PER_THEME; v++) {
+    const k = levelKey(themeIdx, v);
+    if (state.levels[k] && state.levels[k].completed) n++;
+  }
+  return n;
+}
+
+function renderThemesBar() {
+  themesBarEl.innerHTML = "";
+  THEMES.forEach((theme, idx) => {
     const btn = document.createElement("button");
-    btn.className = "level-btn";
-    if (idx === state.currentLevel) btn.classList.add("current");
-    if (lvlState && lvlState.completed) btn.classList.add("completed");
-    const foundCount = lvlState ? lvlState.foundWords.length : 0;
-    const totalWords = lvlState ? lvlState.placed.length : (lvl.words?.length || 0);
-    btn.innerHTML = `
-      <span class="lvl-num">Niveau ${idx + 1}</span>
-      <span class="lvl-name">${lvl.name}</span>
-      <span class="lvl-meta">${foundCount}/${totalWords} ${lvlState?.mysteryFound ? "★" : ""}</span>
-      <span class="badge">✓</span>
-    `;
+    btn.className = "theme-btn";
+    if (idx === state.currentTheme) btn.classList.add("current");
+    const completed = countCompletedInTheme(idx);
+    btn.innerHTML = `<span class="icon">${theme.icon}</span><span>${theme.name}</span><span class="count">${completed}/${VARIATIONS_PER_THEME}</span>`;
     btn.addEventListener("click", () => {
       SFX.click();
-      state.currentLevel = idx;
+      state.currentTheme = idx;
+      state.currentVariation = 0;
       persist();
       loadCurrentLevel();
     });
-    levelsBarEl.appendChild(btn);
+    themesBarEl.appendChild(btn);
   });
   updateGlobalProgress();
+}
+
+function renderVariationsBar() {
+  const theme = THEMES[state.currentTheme];
+  variationsBarEl.innerHTML = "";
+  const title = document.createElement("div");
+  title.className = "variations-title";
+  const completed = countCompletedInTheme(state.currentTheme);
+  title.innerHTML = `<span class="name">${theme.icon} ${theme.name}</span><span class="stats">${completed} / ${VARIATIONS_PER_THEME} terminés</span>`;
+  variationsBarEl.appendChild(title);
+  const grid = document.createElement("div");
+  grid.className = "variations-grid";
+  for (let v = 0; v < VARIATIONS_PER_THEME; v++) {
+    const btn = document.createElement("button");
+    btn.className = "var-btn";
+    if (v === state.currentVariation) btn.classList.add("current");
+    const k = levelKey(state.currentTheme, v);
+    if (state.levels[k] && state.levels[k].completed) btn.classList.add("completed");
+    btn.innerHTML = `${v + 1}<span class="star">★</span>`;
+    btn.addEventListener("click", () => {
+      SFX.click();
+      state.currentVariation = v;
+      persist();
+      loadCurrentLevel();
+    });
+    grid.appendChild(btn);
+  }
+  variationsBarEl.appendChild(grid);
 }
 
 function renderGrid() {
@@ -848,9 +997,9 @@ function renderGrid() {
 }
 
 function renderWordList() {
-  const lvl = LEVELS[state.currentLevel];
-  panelTitleEl.textContent = `Niveau ${state.currentLevel + 1} — ${lvl.name}`;
-  panelThemeEl.textContent = lvl.theme;
+  const theme = THEMES[state.currentTheme];
+  panelTitleEl.textContent = `${theme.icon} ${theme.name} · Niveau ${state.currentVariation + 1}`;
+  panelThemeEl.textContent = `Variation ${state.currentVariation + 1} sur ${VARIATIONS_PER_THEME}`;
   wordListEl.innerHTML = "";
   wordItemEls = {};
   for (const p of currentLevelData.placed) {
@@ -865,7 +1014,6 @@ function renderWordList() {
 }
 
 function renderMysterySlots() {
-  const mystery = getMystery();
   const display = getMysteryDisplay();
   mysterySlotsEl.innerHTML = "";
   for (let i = 0; i < display.length; i++) {
@@ -915,7 +1063,7 @@ function revealMysteryCells() {
 }
 
 function loadCurrentLevel() {
-  currentLevelData = ensureLevelState(state.currentLevel);
+  currentLevelData = ensureLevelState(state.currentTheme, state.currentVariation);
   if (!currentLevelData) {
     statusEl.textContent = "Erreur de génération du niveau";
     return;
@@ -923,16 +1071,30 @@ function loadCurrentLevel() {
   foundSet = new Set(currentLevelData.foundWords);
   statusEl.textContent = "";
   btnNext.style.display = "none";
-  renderLevelsBar();
+  renderThemesBar();
+  renderVariationsBar();
   renderGrid();
   renderWordList();
   renderMysterySlots();
   restoreFoundCells();
   updateHintsHUD();
   if (currentLevelData.mysteryRevealed || currentLevelData.mysteryFound) revealMysteryCells();
-  if (currentLevelData.completed && state.currentLevel < LEVELS.length - 1) {
-    btnNext.style.display = "inline-block";
+  if (currentLevelData.completed && !isLastLevel()) btnNext.style.display = "inline-block";
+}
+
+function isLastLevel() {
+  return state.currentTheme === THEMES.length - 1 && state.currentVariation === VARIATIONS_PER_THEME - 1;
+}
+function gotoNextLevel() {
+  if (isLastLevel()) return false;
+  state.currentVariation++;
+  if (state.currentVariation >= VARIATIONS_PER_THEME) {
+    state.currentVariation = 0;
+    state.currentTheme++;
   }
+  persist();
+  loadCurrentLevel();
+  return true;
 }
 
 // ---------- Selection ----------
@@ -1013,7 +1175,6 @@ function endSelection() {
     countEl.textContent = foundSet.size;
     SFX.found();
     persist();
-    renderLevelsBar();
     checkCompletion();
   }
   clearSelectionHighlight();
@@ -1047,29 +1208,31 @@ document.addEventListener("touchend", endSelection);
 function checkCompletion() {
   const total = currentLevelData.placed.length;
   if (foundSet.size === total && total > 0) {
-    statusEl.textContent = "🎯 Tous les mots trouvés ! Devine le mot mystère.";
     if (!currentLevelData.mysteryRevealed) {
       currentLevelData.mysteryRevealed = true;
       persist();
       revealMysteryCells();
     }
+    if (!currentLevelData.mysteryFound) {
+      statusEl.textContent = "🎯 Tous les mots trouvés ! Devine le mot mystère.";
+    }
   }
   if (foundSet.size === total && currentLevelData.mysteryFound && !currentLevelData.completed) {
     currentLevelData.completed = true;
     persist();
-    renderLevelsBar();
+    renderThemesBar();
+    renderVariationsBar();
     SFX.win();
     showVictoryModal();
-    if (state.currentLevel < LEVELS.length - 1) btnNext.style.display = "inline-block";
+    if (!isLastLevel()) btnNext.style.display = "inline-block";
   }
 }
 
 function showVictoryModal() {
-  const isLast = state.currentLevel === LEVELS.length - 1;
-  document.getElementById("modal-title").textContent = isLast ? "🏆 Tous les niveaux finis !" : "🎉 Niveau terminé !";
-  document.getElementById("modal-subtitle").textContent = `Mot mystère trouvé !`;
+  document.getElementById("modal-title").textContent = isLastLevel() ? "🏆 Tous les niveaux finis !" : "🎉 Niveau terminé !";
+  document.getElementById("modal-subtitle").textContent = "Mot mystère trouvé !";
   document.getElementById("modal-mystery").textContent = getMysteryDisplay();
-  document.getElementById("modal-next").style.display = isLast ? "none" : "inline-block";
+  document.getElementById("modal-next").style.display = isLastLevel() ? "none" : "inline-block";
   document.getElementById("modal").classList.add("show");
 }
 
@@ -1084,7 +1247,8 @@ function checkMystery() {
     SFX.win();
     renderMysterySlots();
     revealMysteryCells();
-    renderLevelsBar();
+    renderThemesBar();
+    renderVariationsBar();
     updateHintsHUD();
     statusEl.textContent = `🌟 Mot mystère trouvé : ${getMysteryDisplay()} !`;
     checkCompletion();
@@ -1098,7 +1262,7 @@ function checkMystery() {
 document.getElementById("btn-mystery-check").addEventListener("click", checkMystery);
 mysteryInput.addEventListener("keydown", e => { if (e.key === "Enter") checkMystery(); });
 
-// ---------- Hint ----------
+// ---------- Hints ----------
 btnHint.addEventListener("click", () => {
   if (currentLevelData.hintsLeft <= 0) return;
   const remaining = currentLevelData.placed.filter(p => !foundSet.has(p.word));
@@ -1124,12 +1288,10 @@ btnMysteryHint.addEventListener("click", () => {
   currentLevelData.mysteryHintsRevealed = revealed + 1;
   currentLevelData.hintsLeft--;
   persist();
-  // Only overwrite the input if user hasn't typed more than what's now revealed
   const newRevealed = display.slice(0, currentLevelData.mysteryHintsRevealed);
   if (mysteryInput.value.length < newRevealed.length) {
     mysteryInput.value = newRevealed;
   }
-  // Light up the corresponding mystery cell briefly
   const cell = currentLevelData.mysteryCells[revealed];
   if (cell) {
     const el = cellEls[`${cell.r},${cell.c}`];
@@ -1162,35 +1324,40 @@ document.getElementById("btn-reveal").addEventListener("click", () => {
   statusEl.textContent = "Solution révélée";
   revealMysteryCells();
   renderMysterySlots();
-  renderLevelsBar();
+  renderThemesBar();
+  renderVariationsBar();
   updateHintsHUD();
   SFX.win();
   showVictoryModal();
-  if (state.currentLevel < LEVELS.length - 1) btnNext.style.display = "inline-block";
+  if (!isLastLevel()) btnNext.style.display = "inline-block";
 });
 
 document.getElementById("btn-restart").addEventListener("click", () => {
   SFX.click();
   if (!confirm("Recommencer ce niveau ? (nouvelle grille, mots et mot mystère effacés)")) return;
-  resetLevel(state.currentLevel);
+  resetLevel(state.currentTheme, state.currentVariation);
   loadCurrentLevel();
 });
 
 btnNext.addEventListener("click", () => {
   SFX.click();
-  if (state.currentLevel < LEVELS.length - 1) {
-    state.currentLevel++;
-    persist();
-    loadCurrentLevel();
-  }
+  gotoNextLevel();
 });
 
 document.getElementById("btn-clear").addEventListener("click", () => {
-  if (!confirm("Effacer toute la sauvegarde ?")) return;
+  if (!confirm("Effacer TOUTE la sauvegarde (tous les niveaux) ?")) return;
   localStorage.removeItem(SAVE_KEY);
   state = defaultSave();
   applyTheme();
   applySoundIcon();
+  loadCurrentLevel();
+});
+
+document.getElementById("btn-random").addEventListener("click", () => {
+  SFX.click();
+  state.currentTheme = Math.floor(Math.random() * THEMES.length);
+  state.currentVariation = Math.floor(Math.random() * VARIATIONS_PER_THEME);
+  persist();
   loadCurrentLevel();
 });
 
@@ -1200,16 +1367,12 @@ document.getElementById("modal-close").addEventListener("click", () => {
 });
 document.getElementById("modal-replay").addEventListener("click", () => {
   document.getElementById("modal").classList.remove("show");
-  resetLevel(state.currentLevel);
+  resetLevel(state.currentTheme, state.currentVariation);
   loadCurrentLevel();
 });
 document.getElementById("modal-next").addEventListener("click", () => {
   document.getElementById("modal").classList.remove("show");
-  if (state.currentLevel < LEVELS.length - 1) {
-    state.currentLevel++;
-    persist();
-    loadCurrentLevel();
-  }
+  gotoNextLevel();
 });
 
 // ---------- Theme & Sound ----------
@@ -1236,7 +1399,8 @@ soundBtn.addEventListener("click", () => {
 });
 
 // ---------- Init ----------
-if (state.currentLevel < 0 || state.currentLevel >= LEVELS.length) state.currentLevel = 0;
+if (state.currentTheme < 0 || state.currentTheme >= THEMES.length) state.currentTheme = 0;
+if (state.currentVariation < 0 || state.currentVariation >= VARIATIONS_PER_THEME) state.currentVariation = 0;
 applyTheme();
 applySoundIcon();
 loadCurrentLevel();
