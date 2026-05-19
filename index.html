@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mots Mêlés — Mot Mystère</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --panel: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6b6b6b;
+    --accent: #c0392b;
+    --accent-soft: #ffe5e0;
+    --highlight: #fff4b8;
+    --found: #b8e5c4;
+    --found-ink: #1d6b3f;
+    --gold: #e0b020;
+    --shadow: #1a1a1a;
+    --cell-bg: #f4f1ea;
+    --mystery-bg: #fff4b8;
+  }
+  body.dark {
+    --bg: #1a1a1f;
+    --panel: #25252e;
+    --ink: #f0f0f0;
+    --muted: #9a9aa5;
+    --accent: #ff7a6c;
+    --accent-soft: #5a2a25;
+    --highlight: #5a4a1a;
+    --found: #1d4a32;
+    --found-ink: #b8e5c4;
+    --gold: #ffc94d;
+    --shadow: #000;
+    --cell-bg: #2f2f3a;
+    --mystery-bg: #5a4a1a;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 24px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .topbar {
+    max-width: 1100px;
+    margin: 0 auto 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .global-progress {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    color: var(--muted);
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+  }
+  .global-progress strong { color: var(--accent); font-size: 1.05rem; }
+  .topbar-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    background: var(--panel);
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
+    padding: 8px 14px;
+    font-size: 1rem;
+    box-shadow: 3px 3px 0 var(--shadow);
+    transition: transform 0.05s;
+  }
+  .icon-btn:hover { background: var(--ink); color: var(--panel); }
+  .icon-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+  .icon-btn.muted { opacity: 0.55; }
+
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    margin: 0 0 4px;
+    letter-spacing: 2px;
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  .levels-bar {
+    max-width: 1100px;
+    margin: 0 auto 24px;
+    background: var(--panel);
+    padding: 14px 18px;
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--shadow);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .level-btn {
+    position: relative;
+    font-family: inherit;
+    background: var(--bg);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    padding: 10px 14px;
+    cursor: pointer;
+    min-width: 140px;
+    text-align: left;
+    transition: transform 0.05s;
+  }
+  .level-btn:hover { background: var(--highlight); }
+  .level-btn:active { transform: translate(2px, 2px); }
+  .level-btn.current { background: var(--ink); color: var(--panel); }
+  .level-btn .lvl-num {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+  }
+  .level-btn.current .lvl-num { color: #c9c9c9; }
+  .level-btn .lvl-name { font-weight: bold; font-size: 0.95rem; }
+  .level-btn .lvl-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .level-btn.current .lvl-meta { color: #c9c9c9; }
+  .level-btn .badge {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    font-size: 0.85rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+  }
+  .level-btn.completed .badge { display: flex; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 32px;
+    max-width: 1100px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .mystery-box {
+    background: var(--panel);
+    border: 2px solid var(--accent);
+    box-shadow: 4px 4px 0 var(--shadow);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .mystery-label {
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .mystery-slots {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+  }
+  .mystery-slot {
+    width: 22px;
+    height: 28px;
+    border-bottom: 2px solid var(--ink);
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    text-align: center;
+    line-height: 28px;
+    text-transform: uppercase;
+    font-size: 1.1rem;
+  }
+  .mystery-slot.filled { color: var(--accent); background: var(--mystery-bg); border-bottom-color: var(--accent); }
+  .mystery-actions { display: flex; gap: 8px; align-items: center; }
+  .mystery-actions input {
+    font-family: inherit;
+    font-size: 0.95rem;
+    padding: 6px 10px;
+    border: 2px solid var(--ink);
+    background: var(--bg);
+    color: var(--ink);
+    width: 130px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .mystery-actions input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  .grid-wrap {
+    background: var(--panel);
+    padding: 20px;
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--shadow);
+  }
+  .hud {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 0 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 1.05rem;
+    font-weight: bold;
+  }
+  .hud .hints { color: var(--muted); }
+  .hud .hints.empty { opacity: 0.4; }
+
+  #grid {
+    display: grid;
+    gap: 2px;
+    touch-action: none;
+    margin: 0 auto;
+  }
+  .cell {
+    background: var(--cell-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    border-radius: 4px;
+    transition: background 0.08s, color 0.08s;
+    cursor: pointer;
+  }
+  .cell.in-selection { background: var(--highlight); color: var(--ink); }
+  .cell.found { background: var(--found); color: var(--found-ink); }
+  .cell.in-selection.found { background: var(--accent-soft); }
+  .cell.mystery-reveal {
+    background: var(--gold);
+    color: var(--ink);
+    animation: glowPulse 0.6s ease-out;
+  }
+  .cell.hint-flash { animation: hintPulse 1.6s ease-out; }
+  .cell.found-flash { animation: foundPulse 0.6s ease-out; }
+  @keyframes hintPulse {
+    0%, 100% { background: var(--cell-bg); transform: scale(1); }
+    20%, 50% { background: var(--gold); transform: scale(1.25); color: var(--ink); }
+  }
+  @keyframes foundPulse {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18); background: var(--gold); }
+    100% { transform: scale(1); background: var(--found); }
+  }
+  @keyframes glowPulse {
+    0% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .panel {
+    background: var(--panel);
+    padding: 20px 24px;
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--shadow);
+  }
+  .panel h2 {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .panel .theme {
+    font-style: italic;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: 0 0 14px;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 10px;
+  }
+  .word-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 2;
+    column-gap: 20px;
+    font-size: 0.92rem;
+    line-height: 1.85;
+  }
+  .word-list li {
+    break-inside: avoid;
+    padding-left: 4px;
+    transition: color 0.2s;
+  }
+  .word-list li.found {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .progress {
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-align: center;
+    border-top: 1px dashed var(--ink);
+    padding-top: 10px;
+  }
+  .progress strong { color: var(--accent); }
+
+  .controls {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  button.action {
+    font-family: inherit;
+    font-size: 0.85rem;
+    padding: 8px 16px;
+    background: var(--panel);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: transform 0.05s;
+  }
+  button.action:hover { background: var(--ink); color: var(--panel); }
+  button.action:active { transform: translate(2px, 2px); }
+  button.action.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  button.action.primary:hover { background: var(--ink); border-color: var(--ink); }
+  button.action:disabled { opacity: 0.35; cursor: not-allowed; }
+  .status {
+    text-align: center;
+    margin-top: 12px;
+    min-height: 1.4em;
+    font-weight: bold;
+    color: var(--accent);
+  }
+  .save-info {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    animation: fadeIn 0.3s;
+  }
+  .modal-overlay.show { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--panel);
+    color: var(--ink);
+    padding: 30px 40px;
+    border: 3px solid var(--ink);
+    box-shadow: 10px 10px 0 var(--shadow);
+    text-align: center;
+    max-width: 90%;
+    animation: popIn 0.4s cubic-bezier(.36,1.5,.6,1);
+  }
+  @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal h3 { margin: 0 0 14px; font-size: 1.5rem; letter-spacing: 2px; }
+  .modal p { color: var(--muted); margin: 0 0 8px; }
+  .modal .mystery-reveal-word {
+    font-family: 'Courier New', monospace;
+    font-size: 1.6rem;
+    letter-spacing: 6px;
+    color: var(--accent);
+    margin: 14px 0;
+    font-weight: bold;
+  }
+  .modal .modal-actions { margin-top: 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="global-progress" id="global-progress">— / —</span>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-sound" title="Sons">🔊</button>
+      <button class="icon-btn" id="btn-theme" title="Thème">🌙</button>
+    </div>
+  </div>
+
+  <h1>MOTS MÊLÉS</h1>
+  <p class="subtitle">Trouve tous les mots, puis devine le mot mystère avec les lettres restantes</p>
+
+  <div id="levels-bar" class="levels-bar"></div>
+
+  <div class="layout">
+    <div>
+      <div class="mystery-box">
+        <span class="mystery-label">Mot mystère</span>
+        <div class="mystery-slots" id="mystery-slots"></div>
+        <div class="mystery-actions">
+          <input type="text" id="mystery-input" placeholder="Ta réponse" maxlength="20">
+          <button class="action primary" id="btn-mystery-check">Valider</button>
+        </div>
+      </div>
+
+      <div class="grid-wrap">
+        <div class="hud">
+          <span class="hints" id="hints">💡 3 indices</span>
+        </div>
+        <div id="grid"></div>
+      </div>
+
+      <div class="controls">
+        <button class="action primary" id="btn-hint">💡 Indice mot</button>
+        <button class="action primary" id="btn-mystery-hint">🔮 Indice mystère</button>
+        <button class="action" id="btn-reveal">Solution</button>
+        <button class="action" id="btn-restart">Nouvelle grille</button>
+        <button class="action" id="btn-next" style="display:none">Niveau suivant →</button>
+        <button class="action" id="btn-clear">Effacer tout</button>
+      </div>
+      <div id="status" class="status"></div>
+      <div class="save-info">💾 Progression sauvegardée automatiquement</div>
+    </div>
+
+    <div class="panel">
+      <h2 id="panel-title">Niveau</h2>
+      <p class="theme" id="panel-theme"></p>
+      <ul id="word-list" class="word-list"></ul>
+      <div class="progress"><strong id="count">0</strong> / <span id="total">0</span> trouvés</div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h3 id="modal-title">🎉 Niveau terminé !</h3>
+      <p id="modal-subtitle">Tu as trouvé tous les mots et le mot mystère.</p>
+      <div class="mystery-reveal-word" id="modal-mystery"></div>
+      <div class="modal-actions">
+        <button class="action" id="modal-replay">Rejouer</button>
+        <button class="action primary" id="modal-next">Niveau suivant →</button>
+        <button class="action" id="modal-close">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+"use strict";
+
+// Global display map: stripped form -> accented form (for mystery words)
+const MYSTERY_DISPLAYS = {
+  "ECRAN":"ÉCRAN","ECOLE":"ÉCOLE","ETUDE":"ÉTUDE","ENERGIE":"ÉNERGIE",
+  "EQUATION":"ÉQUATION","ERUDITION":"ÉRUDITION","DEESSE":"DÉESSE",
+  "MATIERE":"MATIÈRE","LEGENDE":"LÉGENDE","RECOLTE":"RÉCOLTE",
+  "CINEMA":"CINÉMA","DELICE":"DÉLICE","METIER":"MÉTIER",
+};
+
+// Each level has multiple mystery candidates of varying lengths.
+// The algo picks the candidate matching the exact number of empty cells → 0 filler.
+const LEVELS = [
+  {
+    name: "Animaux", theme: "Bestiaire familier",
+    words: ["CHAT","CHIEN","OURS","LION","ZEBRE","POULE","VACHE","CHEVAL","LOUP","TIGRE","AIGLE","RENARD"],
+    mysteries: ["FAUNE","JUNGLE","SAVANE","ESPECE","ANIMAL","BESTIAIRE","MAMMIFERE","ZOO"],
+    displays: { "ZEBRE": "ZÈBRE" },
+  },
+  {
+    name: "Fruits", theme: "Le marché coloré",
+    words: ["POMME","POIRE","FRAISE","BANANE","CITRON","RAISIN","CERISE","PECHE","MELON","KIWI"],
+    mysteries: ["VERGER","SAVEUR","RECOLTE","JARDIN","VITAMINE","FRUITIER","FRUIT"],
+    displays: { "PECHE": "PÊCHE" },
+  },
+  {
+    name: "Pays", theme: "Tour du monde",
+    words: ["FRANCE","ESPAGNE","ITALIE","PORTUGAL","SUISSE","BELGIQUE","CANADA","JAPON","BRESIL","MEXIQUE","INDE"],
+    mysteries: ["MONDE","GLOBE","NATION","VOYAGE","TOURISME","CONTINENT","PASSEPORT"],
+    displays: { "BRESIL": "BRÉSIL" },
+  },
+  {
+    name: "Sciences", theme: "Physique & matière",
+    words: ["ATOME","MOLECULE","ENERGIE","GRAVITE","PROTON","NEUTRON","ELECTRON","PHOTON","MASSE","VITESSE","FORCE","CHALEUR","LUMIERE","ONDE"],
+    mysteries: ["MATIERE","FORMULE","PHYSIQUE","EQUATION","PARTICULE","QUANTIQUE"],
+    displays: { "MOLECULE":"MOLÉCULE","ENERGIE":"ÉNERGIE","GRAVITE":"GRAVITÉ","ELECTRON":"ÉLECTRON","LUMIERE":"LUMIÈRE" },
+  },
+  {
+    name: "Expert", theme: "Vocabulaire pointu",
+    words: ["PHILOSOPHIE","ARCHITECTURE","INTELLIGENCE","DEMOCRATIE","REVOLUTION","GASTRONOMIE","LITTERATURE","PSYCHOLOGIE","ASTRONOMIE","BIBLIOTHEQUE","UNIVERS","POESIE","MUSIQUE","CINEMA"],
+    mysteries: ["ETUDE","ESPRIT","SAVOIR","SCIENCE","LECTURE","CULTURE","ERUDITION"],
+    displays: { "DEMOCRATIE":"DÉMOCRATIE","REVOLUTION":"RÉVOLUTION","LITTERATURE":"LITTÉRATURE","BIBLIOTHEQUE":"BIBLIOTHÈQUE","POESIE":"POÉSIE","CINEMA":"CINÉMA" },
+  },
+  {
+    name: "Métiers", theme: "Que fais-tu dans la vie ?",
+    words: ["MEDECIN","PROFESSEUR","POMPIER","AVOCAT","BOULANGER","ARCHITECTE","JOURNALISTE","INFIRMIER","JARDINIER","PILOTE"],
+    mysteries: ["METIER","EMPLOI","BUREAU","PATRON","TRAVAIL","CARRIERE","PROFESSION"],
+    displays: { "MEDECIN":"MÉDECIN" },
+  },
+  {
+    name: "Sports", theme: "Mens sana in corpore sano",
+    words: ["FOOTBALL","TENNIS","JUDO","NATATION","ESCRIME","GOLF","RUGBY","HANDBALL","CYCLISME","BOXE","KARATE","VOILE"],
+    mysteries: ["STADE","MATCH","COURSE","EQUIPE","VICTOIRE","CHAMPION","MEDAILLE","OLYMPIQUE"],
+    displays: { "KARATE":"KARATÉ" },
+  },
+  {
+    name: "Cuisine", theme: "Épices et fourneaux",
+    words: ["SEL","POIVRE","SUCRE","FARINE","BEURRE","HUILE","VINAIGRE","MOUTARDE","BASILIC","THYM","PERSIL","ROMARIN","CANNELLE"],
+    mysteries: ["EPICE","AROME","DELICE","SAVEUR","CUISINE","RECETTE","GOURMET","GASTRONOMIE"],
+    displays: {},
+  },
+  {
+    name: "Espace", theme: "Système solaire & cosmos",
+    words: ["PLANETE","GALAXIE","COMETE","ASTEROIDE","NEBULEUSE","SATELLITE","ORBITE","METEORE","JUPITER","SATURNE","MERCURE","VENUS","NEPTUNE","URANUS"],
+    mysteries: ["FUSEE","COSMOS","ESPACE","UNIVERS","GALAXIE","ASTRONAUTE"],
+    displays: { "PLANETE":"PLANÈTE","COMETE":"COMÈTE","ASTEROIDE":"ASTÉROÏDE","NEBULEUSE":"NÉBULEUSE","METEORE":"MÉTÉORE" },
+  },
+  {
+    name: "Mythologie", theme: "Olympe & dieux grecs",
+    words: ["ZEUS","ATHENA","APOLLON","POSEIDON","HERMES","ARES","ARTEMIS","APHRODITE","DIONYSOS","HEPHAISTOS","DEMETER","HADES","TITAN"],
+    mysteries: ["MYTHE","DEESSE","OLYMPE","ANTIQUE","LEGENDE"],
+    displays: { "ATHENA":"ATHÉNA","POSEIDON":"POSÉIDON","HERMES":"HERMÈS","ARTEMIS":"ARTÉMIS","HEPHAISTOS":"HÉPHAÏSTOS","DEMETER":"DÉMÉTER","HADES":"HADÈS" },
+  },
+  {
+    name: "Cinéma", theme: "Hollywood et grand écran",
+    words: ["ACTION","DRAME","COMEDIE","ROMANCE","HORREUR","FANTASTIQUE","OSCAR","CAMERA","SCENARIO","REALISATEUR","STUDIO","PREMIERE","ECRAN"],
+    mysteries: ["FILM","STAR","ECRAN","SEANCE","POPCORN","SCENARIO","HOLLYWOOD"],
+    displays: { "COMEDIE":"COMÉDIE","CAMERA":"CAMÉRA","SCENARIO":"SCÉNARIO","REALISATEUR":"RÉALISATEUR","PREMIERE":"PREMIÈRE","ECRAN":"ÉCRAN" },
+  },
+  {
+    name: "Jeux vidéo", theme: "Manettes et pixels",
+    words: ["MARIO","ZELDA","POKEMON","SONIC","MINECRAFT","FORTNITE","CONSOLE","MANETTE","CASQUE","PIXEL","NIVEAU","BOSS","SAUVEGARDE"],
+    mysteries: ["GAMER","PIXEL","GAMING","JOUEUR","CONSOLE","JOYSTICK","MULTIJOUEUR"],
+    displays: { "POKEMON":"POKÉMON" },
+  },
+  {
+    name: "Capitales", theme: "Tour des capitales européennes",
+    words: ["LONDRES","BERLIN","MADRID","ROME","ATHENES","VIENNE","DUBLIN","LISBONNE","HELSINKI","OSLO","STOCKHOLM","VARSOVIE","PRAGUE","BUDAPEST"],
+    mysteries: ["GLOBE","EUROPE","URBAIN","TOURISME","MONUMENT","CAPITALE"],
+    displays: { "ATHENES":"ATHÈNES" },
+  },
+];
+
+const DIRS = [[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,-1],[1,-1],[-1,1]];
+const SAVE_KEY = "motsmeleles-mystery-v1";
+const HINTS_PER_LEVEL = 3;
+
+// ---------- Save / Load ----------
+function defaultSave() {
+  return { currentLevel: 0, levels: {}, darkMode: false, soundOn: true };
+}
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultSave();
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return defaultSave();
+    return { ...defaultSave(), ...parsed };
+  } catch { return defaultSave(); }
+}
+function persist() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
+}
+let state = loadSave();
+
+// ---------- Audio ----------
+let audioCtx = null;
+function playTone(freq, duration = 0.12, type = "sine", gain = 0.08) {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(gain, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch {}
+}
+const SFX = {
+  found: () => { playTone(880, 0.12); setTimeout(() => playTone(1320, 0.14), 80); },
+  hint: () => playTone(440, 0.18, "triangle", 0.06),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.22, "triangle", 0.1), i * 130)),
+  click: () => playTone(200, 0.04, "square", 0.03),
+  error: () => playTone(180, 0.15, "sawtooth", 0.04),
+};
+
+// ---------- Grid builder with mystery word ----------
+function tryPlaceWords(cols, rows, words) {
+  const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
+  const placed = [];
+  const sorted = [...words].sort((a, b) => b.length - a.length);
+  for (const word of sorted) {
+    let ok = false;
+    for (let t = 0; t < 400; t++) {
+      const [dr, dc] = DIRS[Math.floor(Math.random() * DIRS.length)];
+      const r0 = Math.floor(Math.random() * rows);
+      const c0 = Math.floor(Math.random() * cols);
+      const cells = []; let valid = true;
+      for (let i = 0; i < word.length; i++) {
+        const r = r0 + dr * i, c = c0 + dc * i;
+        if (r < 0 || r >= rows || c < 0 || c >= cols) { valid = false; break; }
+        const e = grid[r][c];
+        if (e !== null && e !== word[i]) { valid = false; break; }
+        cells.push({ r, c });
+      }
+      if (!valid) continue;
+      for (let i = 0; i < word.length; i++) grid[cells[i].r][cells[i].c] = word[i];
+      placed.push({ word, cells });
+      ok = true;
+      break;
+    }
+    if (!ok) return null;
+  }
+  return { grid, placed };
+}
+
+function buildWithMystery(words, mysteries) {
+  const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const sumLen = words.reduce((s, w) => s + w.length, 0);
+  const lens = [...new Set(mysteries.map(m => m.length))].sort((a, b) => a - b);
+  const minTarget = sumLen + lens[0];
+  const maxTarget = sumLen + lens[lens.length - 1];
+
+  // Build candidate dims spanning the full range of possible totals
+  const candidates = [];
+  for (let total = minTarget; total <= maxTarget + 25; total++) {
+    for (let w = 6; w <= 20; w++) {
+      const h = Math.ceil(total / w);
+      if (h < 6 || h > 20) continue;
+      if (w / h > 2.5 || h / w > 2.5) continue;
+      if (w * h < minTarget) continue;
+      candidates.push({ w, h });
+    }
+  }
+  const seen = new Set();
+  const uniq = candidates.filter(c => {
+    const k = `${c.w}x${c.h}`;
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  // Prefer near-square shapes
+  uniq.sort((a, b) => Math.abs(a.w - a.h) - Math.abs(b.w - b.h));
+
+  // Pass 1: look for EXACT match (0 filler)
+  for (const { w, h } of uniq.slice(0, 40)) {
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const result = tryPlaceWords(w, h, words);
+      if (!result) continue;
+      const emptyCells = [];
+      for (let r = 0; r < h; r++)
+        for (let c = 0; c < w; c++)
+          if (result.grid[r][c] === null) emptyCells.push({ r, c });
+      const match = mysteries.find(m => m.length === emptyCells.length);
+      if (match) {
+        for (let i = 0; i < match.length; i++) {
+          result.grid[emptyCells[i].r][emptyCells[i].c] = match[i];
+        }
+        return { grid: result.grid, placed: result.placed, mystery: match, mysteryCells: emptyCells, cols: w, rows: h };
+      }
+    }
+  }
+
+  // Pass 2 (fallback): take the best near-match, fill leftovers with random
+  let bestResult = null, bestExtra = Infinity, bestMystery = null;
+  for (const { w, h } of uniq.slice(0, 30)) {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const result = tryPlaceWords(w, h, words);
+      if (!result) continue;
+      const emptyCells = [];
+      for (let r = 0; r < h; r++)
+        for (let c = 0; c < w; c++)
+          if (result.grid[r][c] === null) emptyCells.push({ r, c });
+      // Find largest mystery that still fits
+      const fitting = mysteries.filter(m => m.length <= emptyCells.length);
+      if (fitting.length === 0) continue;
+      const m = fitting.reduce((a, b) => a.length > b.length ? a : b);
+      const extra = emptyCells.length - m.length;
+      if (extra < bestExtra) {
+        bestExtra = extra;
+        bestResult = { result, emptyCells, w, h };
+        bestMystery = m;
+        if (extra === 0) break;
+      }
+    }
+    if (bestExtra === 0) break;
+  }
+  if (!bestResult) {
+    console.warn("Impossible de placer", { words });
+    return null;
+  }
+  const { result, emptyCells, w, h } = bestResult;
+  const mysteryCells = emptyCells.slice(0, bestMystery.length);
+  for (let i = 0; i < bestMystery.length; i++) {
+    result.grid[mysteryCells[i].r][mysteryCells[i].c] = bestMystery[i];
+  }
+  for (let i = bestMystery.length; i < emptyCells.length; i++) {
+    const { r, c } = emptyCells[i];
+    result.grid[r][c] = ALPHABET[Math.floor(Math.random() * 26)];
+  }
+  return { grid: result.grid, placed: result.placed, mystery: bestMystery, mysteryCells, cols: w, rows: h };
+}
+
+// ---------- Level state ----------
+function ensureLevelState(idx) {
+  const existing = state.levels[idx];
+  const valid = existing && Array.isArray(existing.placed) && Array.isArray(existing.grid)
+    && Array.isArray(existing.foundWords) && Array.isArray(existing.mysteryCells)
+    && typeof existing.mystery === "string";
+  if (!valid) {
+    const lvl = LEVELS[idx];
+    const built = buildWithMystery(lvl.words, lvl.mysteries);
+    if (!built) {
+      console.error("Level build failed for", lvl.name);
+      return null;
+    }
+    state.levels[idx] = {
+      grid: built.grid, placed: built.placed,
+      cols: built.cols, rows: built.rows,
+      mysteryCells: built.mysteryCells,
+      mystery: built.mystery,
+      foundWords: [], completed: false,
+      mysteryFound: false,
+      mysteryRevealed: false,
+      mysteryHintsRevealed: 0,
+      hintsLeft: HINTS_PER_LEVEL,
+    };
+    persist();
+  } else {
+    if (state.levels[idx].hintsLeft === undefined) state.levels[idx].hintsLeft = HINTS_PER_LEVEL;
+    if (state.levels[idx].mysteryHintsRevealed === undefined) state.levels[idx].mysteryHintsRevealed = 0;
+    if (state.levels[idx].mysteryRevealed === undefined) state.levels[idx].mysteryRevealed = false;
+  }
+  return state.levels[idx];
+}
+
+function getMystery() { return currentLevelData.mystery; }
+function getMysteryDisplay() {
+  const m = currentLevelData.mystery;
+  return MYSTERY_DISPLAYS[m] || m;
+}
+
+function resetLevel(idx) {
+  delete state.levels[idx];
+  ensureLevelState(idx);
+}
+
+function displayWord(word) {
+  const lvl = LEVELS[state.currentLevel];
+  return (lvl.displays && lvl.displays[word]) || word;
+}
+
+// ---------- DOM ----------
+const gridEl = document.getElementById("grid");
+const levelsBarEl = document.getElementById("levels-bar");
+const wordListEl = document.getElementById("word-list");
+const panelTitleEl = document.getElementById("panel-title");
+const panelThemeEl = document.getElementById("panel-theme");
+const statusEl = document.getElementById("status");
+const countEl = document.getElementById("count");
+const totalEl = document.getElementById("total");
+const hintsEl = document.getElementById("hints");
+const btnHint = document.getElementById("btn-hint");
+const btnMysteryHint = document.getElementById("btn-mystery-hint");
+const btnNext = document.getElementById("btn-next");
+const globalProgressEl = document.getElementById("global-progress");
+const mysterySlotsEl = document.getElementById("mystery-slots");
+const mysteryInput = document.getElementById("mystery-input");
+
+let cellEls = {};
+let wordItemEls = {};
+let foundSet = new Set();
+let currentLevelData = null;
+let currentCols = 0, currentRows = 0;
+
+// ---------- Render ----------
+function updateGlobalProgress() {
+  let done = 0;
+  for (let i = 0; i < LEVELS.length; i++)
+    if (state.levels[i] && state.levels[i].completed) done++;
+  globalProgressEl.innerHTML = `<strong>${done}</strong> / ${LEVELS.length} niveaux`;
+}
+
+function renderLevelsBar() {
+  levelsBarEl.innerHTML = "";
+  LEVELS.forEach((lvl, idx) => {
+    const lvlState = state.levels[idx];
+    const btn = document.createElement("button");
+    btn.className = "level-btn";
+    if (idx === state.currentLevel) btn.classList.add("current");
+    if (lvlState && lvlState.completed) btn.classList.add("completed");
+    const foundCount = lvlState ? lvlState.foundWords.length : 0;
+    const totalWords = lvlState ? lvlState.placed.length : (lvl.words?.length || 0);
+    btn.innerHTML = `
+      <span class="lvl-num">Niveau ${idx + 1}</span>
+      <span class="lvl-name">${lvl.name}</span>
+      <span class="lvl-meta">${foundCount}/${totalWords} ${lvlState?.mysteryFound ? "★" : ""}</span>
+      <span class="badge">✓</span>
+    `;
+    btn.addEventListener("click", () => {
+      SFX.click();
+      state.currentLevel = idx;
+      persist();
+      loadCurrentLevel();
+    });
+    levelsBarEl.appendChild(btn);
+  });
+  updateGlobalProgress();
+}
+
+function renderGrid() {
+  const { cols, rows } = currentLevelData;
+  currentCols = cols; currentRows = rows;
+  const maxPx = Math.min(560, window.innerWidth - 60);
+  const cellSize = Math.max(24, Math.min(40, Math.floor(maxPx / cols)));
+  gridEl.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+  gridEl.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
+  gridEl.innerHTML = "";
+  cellEls = {};
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const div = document.createElement("div");
+      div.className = "cell";
+      div.style.width = cellSize + "px";
+      div.style.height = cellSize + "px";
+      div.style.fontSize = Math.round(cellSize * 0.5) + "px";
+      div.textContent = currentLevelData.grid[r][c];
+      div.dataset.r = r;
+      div.dataset.c = c;
+      cellEls[`${r},${c}`] = div;
+      gridEl.appendChild(div);
+    }
+  }
+}
+
+function renderWordList() {
+  const lvl = LEVELS[state.currentLevel];
+  panelTitleEl.textContent = `Niveau ${state.currentLevel + 1} — ${lvl.name}`;
+  panelThemeEl.textContent = lvl.theme;
+  wordListEl.innerHTML = "";
+  wordItemEls = {};
+  for (const p of currentLevelData.placed) {
+    const li = document.createElement("li");
+    li.textContent = displayWord(p.word);
+    wordItemEls[p.word] = li;
+    if (foundSet.has(p.word)) li.classList.add("found");
+    wordListEl.appendChild(li);
+  }
+  totalEl.textContent = currentLevelData.placed.length;
+  countEl.textContent = foundSet.size;
+}
+
+function renderMysterySlots() {
+  const mystery = getMystery();
+  const display = getMysteryDisplay();
+  mysterySlotsEl.innerHTML = "";
+  for (let i = 0; i < display.length; i++) {
+    const span = document.createElement("span");
+    span.className = "mystery-slot";
+    if (currentLevelData.mysteryFound) {
+      span.classList.add("filled");
+      span.textContent = display[i];
+    } else {
+      span.textContent = "";
+    }
+    mysterySlotsEl.appendChild(span);
+  }
+  if (currentLevelData.mysteryFound) {
+    mysteryInput.disabled = true;
+    mysteryInput.value = display;
+  } else {
+    mysteryInput.disabled = false;
+    const revealed = currentLevelData.mysteryHintsRevealed || 0;
+    mysteryInput.value = revealed > 0 ? display.slice(0, revealed) : "";
+  }
+}
+
+function updateHintsHUD() {
+  const left = currentLevelData.hintsLeft;
+  hintsEl.textContent = `💡 ${left} indice${left > 1 ? "s" : ""}`;
+  hintsEl.classList.toggle("empty", left === 0);
+  btnHint.disabled = left === 0;
+  const revealed = currentLevelData.mysteryHintsRevealed || 0;
+  btnMysteryHint.disabled = left === 0 || revealed >= getMystery().length || currentLevelData.mysteryFound;
+}
+
+function restoreFoundCells() {
+  for (const p of currentLevelData.placed) {
+    if (foundSet.has(p.word)) {
+      for (const c of p.cells) cellEls[`${c.r},${c.c}`].classList.add("found");
+    }
+  }
+}
+
+function revealMysteryCells() {
+  for (const c of currentLevelData.mysteryCells) {
+    const el = cellEls[`${c.r},${c.c}`];
+    if (!el) continue;
+    el.classList.add("mystery-reveal");
+  }
+}
+
+function loadCurrentLevel() {
+  currentLevelData = ensureLevelState(state.currentLevel);
+  if (!currentLevelData) {
+    statusEl.textContent = "Erreur de génération du niveau";
+    return;
+  }
+  foundSet = new Set(currentLevelData.foundWords);
+  statusEl.textContent = "";
+  btnNext.style.display = "none";
+  renderLevelsBar();
+  renderGrid();
+  renderWordList();
+  renderMysterySlots();
+  restoreFoundCells();
+  updateHintsHUD();
+  if (currentLevelData.mysteryRevealed || currentLevelData.mysteryFound) revealMysteryCells();
+  if (currentLevelData.completed && state.currentLevel < LEVELS.length - 1) {
+    btnNext.style.display = "inline-block";
+  }
+}
+
+// ---------- Selection ----------
+let isDragging = false, startCell = null, currentCells = [];
+
+function cellFromEvent(e) {
+  let el;
+  if (e.touches && e.touches.length) {
+    const t = e.touches[0];
+    el = document.elementFromPoint(t.clientX, t.clientY);
+  } else el = e.target;
+  if (!el || !el.classList || !el.classList.contains("cell")) return null;
+  return { r: +el.dataset.r, c: +el.dataset.c };
+}
+
+function computeLine(a, b) {
+  const dr = b.r - a.r, dc = b.c - a.c;
+  if (dr === 0 && dc === 0) return [{ r: a.r, c: a.c }];
+  const absDr = Math.abs(dr), absDc = Math.abs(dc);
+  let stepR, stepC, len;
+  if (dr === 0) { stepR = 0; stepC = Math.sign(dc); len = absDc; }
+  else if (dc === 0) { stepR = Math.sign(dr); stepC = 0; len = absDr; }
+  else if (absDr === absDc) { stepR = Math.sign(dr); stepC = Math.sign(dc); len = absDr; }
+  else {
+    if (absDr > absDc * 2) { stepR = Math.sign(dr); stepC = 0; len = absDr; }
+    else if (absDc > absDr * 2) { stepR = 0; stepC = Math.sign(dc); len = absDc; }
+    else { stepR = Math.sign(dr); stepC = Math.sign(dc); len = Math.max(absDr, absDc); }
+  }
+  const cells = [];
+  for (let i = 0; i <= len; i++) {
+    const r = a.r + stepR * i, c = a.c + stepC * i;
+    if (r < 0 || r >= currentRows || c < 0 || c >= currentCols) break;
+    cells.push({ r, c });
+  }
+  return cells;
+}
+
+function clearSelectionHighlight() {
+  for (const cell of currentCells) {
+    const el = cellEls[`${cell.r},${cell.c}`];
+    if (el) el.classList.remove("in-selection");
+  }
+}
+function applySelectionHighlight() {
+  for (const cell of currentCells) {
+    const el = cellEls[`${cell.r},${cell.c}`];
+    if (el) el.classList.add("in-selection");
+  }
+}
+function startSelection(cell) { isDragging = true; startCell = cell; currentCells = [cell]; applySelectionHighlight(); }
+function updateSelection(cell) {
+  if (!isDragging || !startCell) return;
+  clearSelectionHighlight();
+  currentCells = computeLine(startCell, cell);
+  applySelectionHighlight();
+}
+function endSelection() {
+  if (!isDragging) return;
+  isDragging = false;
+  const letters = currentCells.map(c => currentLevelData.grid[c.r][c.c]).join("");
+  const reversed = letters.split("").reverse().join("");
+  let matched = null;
+  for (const p of currentLevelData.placed) {
+    if (!foundSet.has(p.word) && (p.word === letters || p.word === reversed)) {
+      matched = p; break;
+    }
+  }
+  if (matched) {
+    foundSet.add(matched.word);
+    currentLevelData.foundWords = [...foundSet];
+    for (const c of currentCells) {
+      const el = cellEls[`${c.r},${c.c}`];
+      el.classList.add("found", "found-flash");
+      setTimeout(() => el.classList.remove("found-flash"), 700);
+    }
+    wordItemEls[matched.word].classList.add("found");
+    statusEl.textContent = `✓ Trouvé : ${displayWord(matched.word)}`;
+    countEl.textContent = foundSet.size;
+    SFX.found();
+    persist();
+    renderLevelsBar();
+    checkCompletion();
+  }
+  clearSelectionHighlight();
+  currentCells = [];
+  startCell = null;
+}
+
+gridEl.addEventListener("mousedown", e => {
+  const cell = cellFromEvent(e);
+  if (cell) { e.preventDefault(); startSelection(cell); }
+});
+gridEl.addEventListener("mousemove", e => {
+  if (!isDragging) return;
+  const cell = cellFromEvent(e);
+  if (cell) updateSelection(cell);
+});
+document.addEventListener("mouseup", endSelection);
+gridEl.addEventListener("touchstart", e => {
+  const cell = cellFromEvent(e);
+  if (cell) { e.preventDefault(); startSelection(cell); }
+}, { passive: false });
+gridEl.addEventListener("touchmove", e => {
+  if (!isDragging) return;
+  e.preventDefault();
+  const cell = cellFromEvent(e);
+  if (cell) updateSelection(cell);
+}, { passive: false });
+document.addEventListener("touchend", endSelection);
+
+// ---------- Completion ----------
+function checkCompletion() {
+  const total = currentLevelData.placed.length;
+  if (foundSet.size === total && total > 0) {
+    statusEl.textContent = "🎯 Tous les mots trouvés ! Devine le mot mystère.";
+    if (!currentLevelData.mysteryRevealed) {
+      currentLevelData.mysteryRevealed = true;
+      persist();
+      revealMysteryCells();
+    }
+  }
+  if (foundSet.size === total && currentLevelData.mysteryFound && !currentLevelData.completed) {
+    currentLevelData.completed = true;
+    persist();
+    renderLevelsBar();
+    SFX.win();
+    showVictoryModal();
+    if (state.currentLevel < LEVELS.length - 1) btnNext.style.display = "inline-block";
+  }
+}
+
+function showVictoryModal() {
+  const isLast = state.currentLevel === LEVELS.length - 1;
+  document.getElementById("modal-title").textContent = isLast ? "🏆 Tous les niveaux finis !" : "🎉 Niveau terminé !";
+  document.getElementById("modal-subtitle").textContent = `Mot mystère trouvé !`;
+  document.getElementById("modal-mystery").textContent = getMysteryDisplay();
+  document.getElementById("modal-next").style.display = isLast ? "none" : "inline-block";
+  document.getElementById("modal").classList.add("show");
+}
+
+// ---------- Mystery check ----------
+function checkMystery() {
+  if (currentLevelData.mysteryFound) return;
+  const guess = mysteryInput.value.trim().normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+  if (!guess) return;
+  if (guess === getMystery()) {
+    currentLevelData.mysteryFound = true;
+    persist();
+    SFX.win();
+    renderMysterySlots();
+    revealMysteryCells();
+    renderLevelsBar();
+    updateHintsHUD();
+    statusEl.textContent = `🌟 Mot mystère trouvé : ${getMysteryDisplay()} !`;
+    checkCompletion();
+  } else {
+    SFX.error();
+    statusEl.textContent = `❌ Ce n'est pas le bon mot mystère`;
+    mysteryInput.classList.add("shake");
+    setTimeout(() => mysteryInput.classList.remove("shake"), 400);
+  }
+}
+document.getElementById("btn-mystery-check").addEventListener("click", checkMystery);
+mysteryInput.addEventListener("keydown", e => { if (e.key === "Enter") checkMystery(); });
+
+// ---------- Hint ----------
+btnHint.addEventListener("click", () => {
+  if (currentLevelData.hintsLeft <= 0) return;
+  const remaining = currentLevelData.placed.filter(p => !foundSet.has(p.word));
+  if (remaining.length === 0) return;
+  const pick = remaining[Math.floor(Math.random() * remaining.length)];
+  const firstCell = pick.cells[0];
+  const el = cellEls[`${firstCell.r},${firstCell.c}`];
+  el.classList.add("hint-flash");
+  setTimeout(() => el.classList.remove("hint-flash"), 1600);
+  currentLevelData.hintsLeft--;
+  persist();
+  updateHintsHUD();
+  statusEl.textContent = `💡 Indice : "${displayWord(pick.word)}" commence ici`;
+  SFX.hint();
+});
+
+btnMysteryHint.addEventListener("click", () => {
+  if (currentLevelData.hintsLeft <= 0 || currentLevelData.mysteryFound) return;
+  const mystery = getMystery();
+  const display = getMysteryDisplay();
+  const revealed = currentLevelData.mysteryHintsRevealed || 0;
+  if (revealed >= mystery.length) return;
+  currentLevelData.mysteryHintsRevealed = revealed + 1;
+  currentLevelData.hintsLeft--;
+  persist();
+  // Only overwrite the input if user hasn't typed more than what's now revealed
+  const newRevealed = display.slice(0, currentLevelData.mysteryHintsRevealed);
+  if (mysteryInput.value.length < newRevealed.length) {
+    mysteryInput.value = newRevealed;
+  }
+  // Light up the corresponding mystery cell briefly
+  const cell = currentLevelData.mysteryCells[revealed];
+  if (cell) {
+    const el = cellEls[`${cell.r},${cell.c}`];
+    if (el) {
+      el.classList.add("hint-flash");
+      setTimeout(() => el.classList.remove("hint-flash"), 1600);
+    }
+  }
+  updateHintsHUD();
+  statusEl.textContent = `🔮 Lettre ${currentLevelData.mysteryHintsRevealed} du mystère révélée`;
+  SFX.hint();
+});
+
+// ---------- Buttons ----------
+document.getElementById("btn-reveal").addEventListener("click", () => {
+  if (!confirm("Révéler toute la solution (mots + mot mystère) ? Tu perdras le défi.")) return;
+  SFX.click();
+  for (const p of currentLevelData.placed) {
+    if (foundSet.has(p.word)) continue;
+    foundSet.add(p.word);
+    for (const c of p.cells) cellEls[`${c.r},${c.c}`].classList.add("found");
+    wordItemEls[p.word].classList.add("found");
+  }
+  currentLevelData.foundWords = [...foundSet];
+  currentLevelData.mysteryFound = true;
+  currentLevelData.completed = true;
+  currentLevelData.mysteryRevealed = true;
+  persist();
+  countEl.textContent = foundSet.size;
+  statusEl.textContent = "Solution révélée";
+  revealMysteryCells();
+  renderMysterySlots();
+  renderLevelsBar();
+  updateHintsHUD();
+  SFX.win();
+  showVictoryModal();
+  if (state.currentLevel < LEVELS.length - 1) btnNext.style.display = "inline-block";
+});
+
+document.getElementById("btn-restart").addEventListener("click", () => {
+  SFX.click();
+  if (!confirm("Recommencer ce niveau ? (nouvelle grille, mots et mot mystère effacés)")) return;
+  resetLevel(state.currentLevel);
+  loadCurrentLevel();
+});
+
+btnNext.addEventListener("click", () => {
+  SFX.click();
+  if (state.currentLevel < LEVELS.length - 1) {
+    state.currentLevel++;
+    persist();
+    loadCurrentLevel();
+  }
+});
+
+document.getElementById("btn-clear").addEventListener("click", () => {
+  if (!confirm("Effacer toute la sauvegarde ?")) return;
+  localStorage.removeItem(SAVE_KEY);
+  state = defaultSave();
+  applyTheme();
+  applySoundIcon();
+  loadCurrentLevel();
+});
+
+// ---------- Modal ----------
+document.getElementById("modal-close").addEventListener("click", () => {
+  document.getElementById("modal").classList.remove("show");
+});
+document.getElementById("modal-replay").addEventListener("click", () => {
+  document.getElementById("modal").classList.remove("show");
+  resetLevel(state.currentLevel);
+  loadCurrentLevel();
+});
+document.getElementById("modal-next").addEventListener("click", () => {
+  document.getElementById("modal").classList.remove("show");
+  if (state.currentLevel < LEVELS.length - 1) {
+    state.currentLevel++;
+    persist();
+    loadCurrentLevel();
+  }
+});
+
+// ---------- Theme & Sound ----------
+const themeBtn = document.getElementById("btn-theme");
+const soundBtn = document.getElementById("btn-sound");
+function applyTheme() {
+  document.body.classList.toggle("dark", state.darkMode);
+  themeBtn.textContent = state.darkMode ? "☀️" : "🌙";
+}
+function applySoundIcon() {
+  soundBtn.textContent = state.soundOn ? "🔊" : "🔇";
+  soundBtn.classList.toggle("muted", !state.soundOn);
+}
+themeBtn.addEventListener("click", () => {
+  state.darkMode = !state.darkMode;
+  persist();
+  applyTheme();
+});
+soundBtn.addEventListener("click", () => {
+  state.soundOn = !state.soundOn;
+  persist();
+  applySoundIcon();
+  if (state.soundOn) SFX.click();
+});
+
+// ---------- Init ----------
+if (state.currentLevel < 0 || state.currentLevel >= LEVELS.length) state.currentLevel = 0;
+applyTheme();
+applySoundIcon();
+loadCurrentLevel();
+</script>
+</body>
+</html>
